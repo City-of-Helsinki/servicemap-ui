@@ -31,3 +31,7 @@ yarn.lock
 .yarnrc.yml
 yarn-debug.log*
 yarn-error.log*
+
+# Agents
+.agents/
+openspec/
