@@ -185,6 +185,24 @@ describe('previous search safe parsing', () => {
     });
   });
 
+  it('keeps stored content on repeat saves without duplicating', () => {
+    const first = { object_type: 'unit', id: 1, name: { fi: 'Ensimmäinen' } };
+    saveSearchToHistory('Same', first);
+    saveSearchToHistory('same', {
+      object_type: 'unit',
+      id: 2,
+      name: { fi: 'Toinen' },
+    });
+
+    const stored = JSON.parse(store['history:new']);
+    expect(stored).toHaveLength(1);
+    expect(stored[0]).toMatchObject({
+      ...first,
+      searchText: 'Same',
+      weight: 2,
+    });
+  });
+
   it('discards unversioned entries, ignores newer-version entries and preserves them on write', () => {
     const legacy = { ...validEntry, searchText: 'legacy' };
     delete legacy.v;
