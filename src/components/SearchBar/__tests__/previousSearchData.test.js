@@ -12,6 +12,7 @@ const validEntry = {
   object_type: 'service',
   weight: 1,
   weightedLastSearch: 1000,
+  v: 1,
 };
 
 describe('previous search timestamps', () => {
@@ -158,8 +159,9 @@ describe('previous search safe parsing', () => {
     items.forEach((item, i) => saveSearchToHistory(`s${i}`, item));
 
     const stored = getFullHistory().map((entry) => {
+      expect(entry.v).toBe(1);
       const content = { ...entry };
-      ['weight', 'weightedLastSearch', 'searchText'].forEach(
+      ['weight', 'weightedLastSearch', 'searchText', 'v'].forEach(
         (field) => delete content[field]
       );
       return content;
@@ -181,6 +183,28 @@ describe('previous search safe parsing', () => {
       municipality: 'testcity',
       name: 'Testikatu 1',
     });
+  });
+
+  it('discards unversioned entries, ignores newer-version entries and preserves them on write', () => {
+    const legacy = { ...validEntry, searchText: 'legacy' };
+    delete legacy.v;
+    const newer = { searchText: 'newer', object_type: 'service', v: 2 };
+    store['history:new'] = JSON.stringify([legacy, newer, validEntry]);
+
+    expect(getFullHistory()).toEqual([validEntry]);
+    expect(getPreviousSearches()).toEqual([validEntry]);
+    expect(JSON.parse(store['history:new'])).toEqual([validEntry, newer]);
+    expect(warn).toHaveBeenCalledTimes(1);
+
+    saveSearchToHistory('fresh', { object_type: 'unit' });
+    expect(JSON.parse(store['history:new']).map((e) => e.searchText)).toEqual([
+      'test',
+      'fresh',
+      'newer',
+    ]);
+
+    removeSearchFromHistory(validEntry, () => {});
+    expect(JSON.parse(store['history:new'])).toContainEqual(newer);
   });
 
   it('caps history at 50, evicting lowest weightedLastSearch but never the saved entry', () => {

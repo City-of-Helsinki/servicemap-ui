@@ -3,6 +3,7 @@ import LocalStorageUtility from '../../utils/localStorage';
 const key = 'history:new';
 const historyCount = 5;
 const maxStoredCount = 50;
+const formatVersion = 1;
 const nextUpdateKey = 'history:updated';
 const halfDay = 43200000; // Half day in milliseconds
 
@@ -31,10 +32,18 @@ const pickStoredFields = (searchItem) => {
 const isValidEntry = (entry) =>
   !!entry &&
   typeof entry === 'object' &&
+  entry.v === formatVersion &&
   typeof entry.searchText === 'string' &&
   typeof entry.object_type === 'string' &&
   Number.isFinite(entry.weight) &&
   Number.isFinite(entry.weightedLastSearch);
+
+// Entries written by a newer format: not used by this version, but preserved
+const isNewerVersionEntry = (entry) =>
+  !!entry &&
+  typeof entry === 'object' &&
+  Number.isInteger(entry.v) &&
+  entry.v > formatVersion;
 
 // Storage failures (e.g. quota exceeded) must never break the caller
 const safeSave = (storageKey, value) => {
@@ -45,11 +54,12 @@ const safeSave = (storageKey, value) => {
   }
 };
 
-// Reads stored history as an array. Invalid stored values are repaired
-// (reset to [] or stripped of invalid entries), reported and persisted.
-const readHistory = () => {
+// Reads stored history. Invalid and legacy (unversioned) entries are removed,
+// reported and persisted; newer-version entries are returned separately so
+// writers can keep them untouched.
+const readStoredHistory = () => {
   const raw = LocalStorageUtility.getItem(key);
-  if (!raw) return [];
+  if (!raw) return { entries: [], newer: [] };
 
   let parsed = null;
   try {
@@ -60,13 +70,19 @@ const readHistory = () => {
 
   const isArray = Array.isArray(parsed);
   const entries = isArray ? parsed.filter(isValidEntry) : [];
+  const newer = isArray ? parsed.filter(isNewerVersionEntry) : [];
 
-  if (!isArray || entries.length !== parsed.length) {
+  if (!isArray || entries.length + newer.length !== parsed.length) {
     console.warn('Invalid previous searches data found, repairing');
-    safeSave(key, JSON.stringify(entries));
+    safeSave(key, JSON.stringify([...entries, ...newer]));
   }
-  return entries;
+  return { entries, newer };
 };
+
+const readHistory = () => readStoredHistory().entries;
+
+const writeHistory = (entries, newer) =>
+  safeSave(key, JSON.stringify([...entries, ...newer]));
 
 // Keeps at most maxStoredCount entries, evicting the lowest weightedLastSearch
 // first. The just-saved entry is never evicted.
@@ -142,7 +158,7 @@ export const saveSearchToHistory = (searchText, searchItem) => {
   if (!searchText || searchText === '' || !searchItem) return;
   const today = new Date();
 
-  const jsonData = readHistory();
+  const { entries: jsonData, newer } = readStoredHistory();
 
   let saved = jsonData.find(
     (item) =>
@@ -157,6 +173,7 @@ export const saveSearchToHistory = (searchText, searchItem) => {
       ...pickStoredFields(searchItem),
       weight: 1,
       weightedLastSearch: today.getTime(),
+      v: formatVersion,
     };
     jsonData.push(saved);
   } else {
@@ -173,12 +190,13 @@ export const saveSearchToHistory = (searchText, searchItem) => {
 
   updateWeights(jsonData);
 
-  safeSave(key, JSON.stringify(capHistory(jsonData, saved)));
+  writeHistory(capHistory(jsonData, saved), newer);
 };
 
 export const removeSearchFromHistory = (suggestion, callback) => {
   // Remove matching item from history
-  const jsonData = readHistory().filter(
+  const { entries, newer } = readStoredHistory();
+  const jsonData = entries.filter(
     (item) =>
       !(
         item.searchText === suggestion.searchText &&
@@ -186,7 +204,7 @@ export const removeSearchFromHistory = (suggestion, callback) => {
       )
   );
 
-  safeSave(key, JSON.stringify(jsonData));
+  writeHistory(jsonData, newer);
 
   callback();
 };
