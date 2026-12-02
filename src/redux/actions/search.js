@@ -163,10 +163,14 @@ const fetchSearchResults =
     if (results?.length) {
       // Handle text search results
       if (options.q) {
-        saveSearchToHistory(searchQuery, {
-          object_type: 'searchHistory',
-          text: searchQuery,
-        });
+        try {
+          saveSearchToHistory(searchQuery, {
+            object_type: 'searchHistory',
+            text: searchQuery,
+          });
+        } catch (e) {
+          console.warn(`Error while saving search to history: ${e.message}`);
+        }
       }
       // Handle unit results that have no object_type
       const keys = [
