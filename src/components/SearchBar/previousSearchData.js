@@ -13,6 +13,15 @@ const isValidEntry = (entry) =>
   Number.isFinite(entry.weight) &&
   Number.isFinite(entry.weightedLastSearch);
 
+// Storage failures (e.g. quota exceeded) must never break the caller
+const safeSave = (storageKey, value) => {
+  try {
+    LocalStorageUtility.saveItem(storageKey, value);
+  } catch (e) {
+    console.warn(`Error while saving previous searches: ${e.message}`);
+  }
+};
+
 // Reads stored history as an array. Invalid stored values are repaired
 // (reset to [] or stripped of invalid entries), reported and persisted.
 const readHistory = () => {
@@ -31,11 +40,7 @@ const readHistory = () => {
 
   if (!isArray || entries.length !== parsed.length) {
     console.warn('Invalid previous searches data found, repairing');
-    try {
-      LocalStorageUtility.saveItem(key, JSON.stringify(entries));
-    } catch (e) {
-      console.warn(`Error while repairing previous searches: ${e.message}`);
-    }
+    safeSave(key, JSON.stringify(entries));
   }
   return entries;
 };
@@ -49,7 +54,7 @@ const updateWeights = (jsonData) => {
     : null;
 
   if (!nextUpdateDate) {
-    LocalStorageUtility.saveItem(nextUpdateKey, today.getTime());
+    safeSave(nextUpdateKey, today.getTime());
     return;
   }
 
@@ -70,7 +75,7 @@ const updateWeights = (jsonData) => {
       );
     }
 
-    LocalStorageUtility.saveItem(nextUpdateKey, today.getTime() + halfDay * 10);
+    safeSave(nextUpdateKey, today.getTime() + halfDay * 10);
   }
 };
 
@@ -128,7 +133,7 @@ export const saveSearchToHistory = (searchText, searchItem) => {
 
   updateWeights(jsonData);
 
-  LocalStorageUtility.saveItem(key, JSON.stringify(jsonData));
+  safeSave(key, JSON.stringify(jsonData));
 };
 
 export const removeSearchFromHistory = (suggestion, callback) => {
@@ -141,7 +146,7 @@ export const removeSearchFromHistory = (suggestion, callback) => {
       )
   );
 
-  LocalStorageUtility.saveItem(key, JSON.stringify(jsonData));
+  safeSave(key, JSON.stringify(jsonData));
 
   callback();
 };

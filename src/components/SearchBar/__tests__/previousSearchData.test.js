@@ -92,6 +92,28 @@ describe('previous search safe parsing', () => {
     expect(warn).toHaveBeenCalledTimes(1);
   });
 
+  it('contains storage write failures and still runs the callback', () => {
+    LocalStorageUtility.saveItem.mockImplementation(() => {
+      throw new Error('quota');
+    });
+    const callback = vi.fn();
+
+    [undefined, '1'].forEach((updated) => {
+      store['history:updated'] = updated;
+      warn.mockClear();
+
+      expect(() =>
+        saveSearchToHistory('abc', { object_type: 'unit' })
+      ).not.toThrow();
+      expect(warn).toHaveBeenCalledTimes(2);
+    });
+
+    warn.mockClear();
+    expect(() => removeSearchFromHistory(validEntry, callback)).not.toThrow();
+    expect(callback).toHaveBeenCalledTimes(1);
+    expect(warn).toHaveBeenCalledTimes(1);
+  });
+
   it('leaves a valid array untouched on all functions', () => {
     const second = {
       ...validEntry,
