@@ -1,3 +1,4 @@
+import { getAddressNavigatorParamsConnector } from '../../../utils/address';
 import LocalStorageUtility from '../../../utils/localStorage';
 import {
   getFullHistory,
@@ -134,6 +135,52 @@ describe('previous search safe parsing', () => {
     expect(JSON.parse(store['history:new'])).toHaveLength(1);
     expect(JSON.parse(store['history:new'])[0].weight).toBe(2);
     expect(warn).not.toHaveBeenCalled();
+  });
+
+  it('persists only whitelisted fields per object_type and keeps navigation working', () => {
+    const name = { fi: 'Testikatu 1', en: 'Test street 1' };
+    const extra = { extra: 'x', postal_code_area: { postal_code: '00000' } };
+    const items = [
+      {
+        object_type: 'address',
+        name,
+        full_name: name,
+        municipality: { id: 'testcity', name: { fi: 'Testikaupunki' }, x: 1 },
+        isExact: true,
+        ...extra,
+      },
+      { object_type: 'unit', id: 1, name, ...extra },
+      { object_type: 'service', id: 2, name, ...extra },
+      { object_type: 'servicenode', ids: [3, 4], name, ...extra },
+      { object_type: 'searchHistory', text: 'abc', ...extra },
+      { object_type: 'other', id: 5, ...extra },
+    ];
+    items.forEach((item, i) => saveSearchToHistory(`s${i}`, item));
+
+    const stored = getFullHistory().map((entry) => {
+      const content = { ...entry };
+      ['weight', 'weightedLastSearch', 'searchText'].forEach(
+        (field) => delete content[field]
+      );
+      return content;
+    });
+    expect(stored).toEqual([
+      {
+        object_type: 'address',
+        name,
+        municipality: { id: 'testcity', name: { fi: 'Testikaupunki' } },
+        isExact: true,
+      },
+      { object_type: 'unit', id: 1, name },
+      { object_type: 'service', id: 2, name },
+      { object_type: 'servicenode', ids: [3, 4], name },
+      { object_type: 'searchHistory', text: 'abc' },
+      { object_type: 'other' },
+    ]);
+    expect(getAddressNavigatorParamsConnector(getFullHistory()[0])).toEqual({
+      municipality: 'testcity',
+      name: 'Testikatu 1',
+    });
   });
 
   it('caps history at 50, evicting lowest weightedLastSearch but never the saved entry', () => {

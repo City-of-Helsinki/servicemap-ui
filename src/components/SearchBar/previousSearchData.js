@@ -6,6 +6,28 @@ const maxStoredCount = 50;
 const nextUpdateKey = 'history:updated';
 const halfDay = 43200000; // Half day in milliseconds
 
+// Only these fields are persisted per object_type; others keep base fields only
+const typeFields = {
+  address: ['name', 'municipality', 'isExact'],
+  unit: ['id', 'name'],
+  service: ['id', 'name'],
+  servicenode: ['ids', 'name'],
+  searchHistory: ['text'],
+};
+
+const pickStoredFields = (searchItem) => {
+  const stored = { object_type: searchItem.object_type };
+  (typeFields[searchItem.object_type] || []).forEach((field) => {
+    if (searchItem[field] !== undefined) stored[field] = searchItem[field];
+  });
+
+  const { municipality } = stored;
+  if (municipality && typeof municipality === 'object') {
+    stored.municipality = { id: municipality.id, name: municipality.name };
+  }
+  return stored;
+};
+
 const isValidEntry = (entry) =>
   !!entry &&
   typeof entry === 'object' &&
@@ -132,7 +154,7 @@ export const saveSearchToHistory = (searchText, searchItem) => {
     // Add new item to search history
     saved = {
       searchText,
-      ...searchItem,
+      ...pickStoredFields(searchItem),
       weight: 1,
       weightedLastSearch: today.getTime(),
     };
