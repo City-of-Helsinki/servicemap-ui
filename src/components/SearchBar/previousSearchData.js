@@ -1,10 +1,44 @@
 import LocalStorageUtility from '../../utils/localStorage';
 
-const toJson = (data = '[]') => JSON.parse(data);
 const key = 'history:new';
 const historyCount = 5;
 const nextUpdateKey = 'history:updated';
 const halfDay = 43200000; // Half day in milliseconds
+
+const isValidEntry = (entry) =>
+  !!entry &&
+  typeof entry === 'object' &&
+  typeof entry.searchText === 'string' &&
+  typeof entry.object_type === 'string' &&
+  Number.isFinite(entry.weight) &&
+  Number.isFinite(entry.weightedLastSearch);
+
+// Reads stored history as an array. Invalid stored values are repaired
+// (reset to [] or stripped of invalid entries), reported and persisted.
+const readHistory = () => {
+  const raw = LocalStorageUtility.getItem(key);
+  if (!raw) return [];
+
+  let parsed = null;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    // Handled below as non-array data
+  }
+
+  const isArray = Array.isArray(parsed);
+  const entries = isArray ? parsed.filter(isValidEntry) : [];
+
+  if (!isArray || entries.length !== parsed.length) {
+    console.warn('Invalid previous searches data found, repairing');
+    try {
+      LocalStorageUtility.saveItem(key, JSON.stringify(entries));
+    } catch (e) {
+      console.warn(`Error while repairing previous searches: ${e.message}`);
+    }
+  }
+  return entries;
+};
 
 // Update weights every 5 days
 const updateWeights = (jsonData) => {
@@ -41,48 +75,35 @@ const updateWeights = (jsonData) => {
 };
 
 export const getPreviousSearches = () => {
-  const history = LocalStorageUtility.getItem(key);
-  const jsonHistory = toJson(history);
+  // Remove possible duplicates
+  const filteredHistory = readHistory().filter(
+    (obj, index, array) =>
+      index ===
+      array.findIndex(
+        (item) =>
+          item.object_type === obj.object_type &&
+          item.searchText.toLowerCase() === obj.searchText.toLowerCase()
+      )
+  );
 
-  if (jsonHistory) {
-    // Remove possible duplicates
-    const filteredHistory = jsonHistory.filter(
-      (obj, index, array) =>
-        index ===
-        array.findIndex(
-          (item) =>
-            item.object_type === obj.object_type &&
-            item.searchText?.toLowerCase() === obj.searchText?.toLowerCase()
-        )
-    );
-
-    // Sort history
-    const sortedHistory = filteredHistory.sort(
-      (a, b) => b.weightedLastSearch - a.weightedLastSearch
-    );
-    return sortedHistory.slice(0, historyCount);
-  }
-  return null;
+  // Sort history
+  const sortedHistory = filteredHistory.sort(
+    (a, b) => b.weightedLastSearch - a.weightedLastSearch
+  );
+  return sortedHistory.slice(0, historyCount);
 };
 
-export const getFullHistory = () => {
-  const history = LocalStorageUtility.getItem(key);
-  return toJson(history);
-};
+export const getFullHistory = () => readHistory();
 
 export const saveSearchToHistory = (searchText, searchItem) => {
   if (!searchText || searchText === '' || !searchItem) return;
   const today = new Date();
 
-  const data = LocalStorageUtility.getItem(key);
-  let jsonData = [];
-  if (data) {
-    jsonData = toJson(data);
-  }
+  const jsonData = readHistory();
 
   const current = jsonData.find(
     (item) =>
-      item.searchText?.toLowerCase() === searchText.toLowerCase() &&
+      item.searchText.toLowerCase() === searchText.toLowerCase() &&
       item.object_type === searchItem.object_type
   );
 
@@ -111,14 +132,8 @@ export const saveSearchToHistory = (searchText, searchItem) => {
 };
 
 export const removeSearchFromHistory = (suggestion, callback) => {
-  const data = LocalStorageUtility.getItem(key);
-  let jsonData = [];
-  if (data) {
-    jsonData = toJson(data);
-  }
-
   // Remove matching item from history
-  jsonData = jsonData.filter(
+  const jsonData = readHistory().filter(
     (item) =>
       !(
         item.searchText === suggestion.searchText &&

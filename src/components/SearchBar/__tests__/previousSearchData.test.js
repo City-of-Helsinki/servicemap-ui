@@ -1,5 +1,17 @@
 import LocalStorageUtility from '../../../utils/localStorage';
-import { saveSearchToHistory } from '../previousSearchData';
+import {
+  getFullHistory,
+  getPreviousSearches,
+  removeSearchFromHistory,
+  saveSearchToHistory,
+} from '../previousSearchData';
+
+const validEntry = {
+  searchText: 'test',
+  object_type: 'service',
+  weight: 1,
+  weightedLastSearch: 1000,
+};
 
 describe('previous search timestamps', () => {
   it('reads the stored update timestamp as a number', () => {
@@ -13,5 +25,92 @@ describe('previous search timestamps', () => {
     saveSearchToHistory('library', { object_type: 'service' });
 
     expect(saveItem).toHaveBeenCalled();
+  });
+});
+
+describe('previous search safe parsing', () => {
+  let store;
+  let warn;
+
+  beforeEach(() => {
+    store = {};
+    vi.spyOn(LocalStorageUtility, 'getItem').mockImplementation(
+      (k) => store[k] ?? null
+    );
+    vi.spyOn(LocalStorageUtility, 'saveItem').mockImplementation((k, v) => {
+      store[k] = v;
+    });
+    warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it.each([undefined, '', '[]'])('returns [] for stored %j', (value) => {
+    if (value !== undefined) store['history:new'] = value;
+
+    expect(getPreviousSearches()).toEqual([]);
+    expect(getFullHistory()).toEqual([]);
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  it.each(['{not json', '{"a":1}', '"text"', '42'])(
+    'resets invalid stored value %j on every function',
+    (value) => {
+      const operations = [
+        () => expect(getPreviousSearches()).toEqual([]),
+        () => expect(getFullHistory()).toEqual([]),
+        () => saveSearchToHistory('abc', { object_type: 'unit' }),
+        () => removeSearchFromHistory(validEntry, () => {}),
+      ];
+
+      operations.forEach((operation) => {
+        store['history:new'] = value;
+        warn.mockClear();
+
+        expect(operation).not.toThrow();
+        expect(warn).toHaveBeenCalledTimes(1);
+        expect(Array.isArray(JSON.parse(store['history:new']))).toBe(true);
+      });
+    }
+  );
+
+  it('drops only invalid entries and persists the cleaned array', () => {
+    store['history:new'] = JSON.stringify([
+      null,
+      42,
+      { ...validEntry, searchText: 5 },
+      { ...validEntry, weight: '1' },
+      { ...validEntry, weightedLastSearch: null },
+      { searchText: 'x', weight: 1, weightedLastSearch: 1 },
+      validEntry,
+    ]);
+
+    expect(getFullHistory()).toEqual([validEntry]);
+    expect(JSON.parse(store['history:new'])).toEqual([validEntry]);
+    expect(warn).toHaveBeenCalledTimes(1);
+  });
+
+  it('leaves a valid array untouched on all functions', () => {
+    const second = {
+      ...validEntry,
+      searchText: 'other',
+      weightedLastSearch: 2,
+    };
+    const serialized = JSON.stringify([validEntry, second]);
+    store['history:new'] = serialized;
+
+    expect(getFullHistory()).toEqual([validEntry, second]);
+    expect(getPreviousSearches()).toEqual([validEntry, second]);
+    expect(store['history:new']).toBe(serialized);
+
+    removeSearchFromHistory(second, () => {});
+    expect(JSON.parse(store['history:new'])).toEqual([validEntry]);
+
+    saveSearchToHistory('test', { object_type: 'service' });
+    expect(JSON.parse(store['history:new'])).toHaveLength(1);
+    expect(JSON.parse(store['history:new'])[0].weight).toBe(2);
+    expect(warn).not.toHaveBeenCalled();
   });
 });
