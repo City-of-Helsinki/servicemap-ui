@@ -2,6 +2,7 @@ import LocalStorageUtility from '../../utils/localStorage';
 
 const key = 'history:new';
 const historyCount = 5;
+const maxStoredCount = 50;
 const nextUpdateKey = 'history:updated';
 const halfDay = 43200000; // Half day in milliseconds
 
@@ -43,6 +44,21 @@ const readHistory = () => {
     safeSave(key, JSON.stringify(entries));
   }
   return entries;
+};
+
+// Keeps at most maxStoredCount entries, evicting the lowest weightedLastSearch
+// first. The just-saved entry is never evicted.
+const capHistory = (entries, saved) => {
+  const excess = entries.length - maxStoredCount;
+  if (excess <= 0) return entries;
+
+  const evicted = new Set(
+    entries
+      .filter((entry) => entry !== saved)
+      .sort((a, b) => a.weightedLastSearch - b.weightedLastSearch)
+      .slice(0, excess)
+  );
+  return entries.filter((entry) => !evicted.has(entry));
 };
 
 // Update weights every 5 days
@@ -106,21 +122,23 @@ export const saveSearchToHistory = (searchText, searchItem) => {
 
   const jsonData = readHistory();
 
-  const current = jsonData.find(
+  let saved = jsonData.find(
     (item) =>
       item.searchText.toLowerCase() === searchText.toLowerCase() &&
       item.object_type === searchItem.object_type
   );
 
-  if (!current) {
+  if (!saved) {
     // Add new item to search history
-    jsonData.push({
+    saved = {
       searchText,
       ...searchItem,
       weight: 1,
       weightedLastSearch: today.getTime(),
-    });
+    };
+    jsonData.push(saved);
   } else {
+    const current = saved;
     // Update previously searched item weights
     const searchWeight =
       current.weight > 0
@@ -133,7 +151,7 @@ export const saveSearchToHistory = (searchText, searchItem) => {
 
   updateWeights(jsonData);
 
-  safeSave(key, JSON.stringify(jsonData));
+  safeSave(key, JSON.stringify(capHistory(jsonData, saved)));
 };
 
 export const removeSearchFromHistory = (suggestion, callback) => {

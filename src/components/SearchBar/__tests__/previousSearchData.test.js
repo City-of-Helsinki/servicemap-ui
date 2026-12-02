@@ -135,4 +135,23 @@ describe('previous search safe parsing', () => {
     expect(JSON.parse(store['history:new'])[0].weight).toBe(2);
     expect(warn).not.toHaveBeenCalled();
   });
+
+  it('caps history at 50, evicting lowest weightedLastSearch but never the saved entry', () => {
+    const makeEntries = (start) =>
+      Array.from({ length: 50 }, (_, i) => ({
+        ...validEntry,
+        searchText: `item${i}`,
+        weightedLastSearch: start + i,
+      }));
+
+    [1000, Date.now() + 1e9].forEach((start) => {
+      store['history:new'] = JSON.stringify(makeEntries(start));
+      saveSearchToHistory('fresh', { object_type: 'service' });
+
+      const names = JSON.parse(store['history:new']).map((e) => e.searchText);
+      expect(names).toHaveLength(50);
+      expect(names).toContain('fresh');
+      expect(names).not.toContain('item0');
+    });
+  });
 });
