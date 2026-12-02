@@ -1,9 +1,10 @@
+import { saveSearchToHistory } from '../../../components/SearchBar/previousSearchData';
+import LocalStorageUtility from '../../../utils/localStorage';
 import {
   AbortAPIError,
   APIFetchError,
 } from '../../../utils/newFetch/HTTPClient';
 import fetchSearchResults from '../search';
-
 // Mock modules that fetchSearchResults depends on
 vi.mock('../../../utils/newFetch/ServiceMapAPI');
 vi.mock('../../../utils/newFetch/LinkedEventsAPI');
@@ -222,6 +223,62 @@ describe('fetchSearchResults', () => {
       expect(result.object_type).toBe('event');
       expect(result.location.object_type).toBe('unit');
       expect(result.location.id).toBe(9876);
+    });
+  });
+
+  describe('when recording the search in history fails', () => {
+    const mockSearchResult = async () => {
+      const { default: ServiceMapAPI } =
+        await import('../../../utils/newFetch/ServiceMapAPI');
+      ServiceMapAPI.mockImplementation(function () {
+        return {
+          setOnProgressUpdate: vi.fn(),
+          search: vi.fn().mockResolvedValue([{ id: 1, object_type: 'unit' }]),
+        };
+      });
+    };
+
+    const expectResultsHandled = () => {
+      const dispatchedTypes = mockDispatch.mock.calls
+        .filter((call) => typeof call[0] === 'object')
+        .map((call) => call[0]?.type);
+      expect(dispatchedTypes).toContain('SEARCH_RESULTS_FETCH_DATA_SUCCESS');
+    };
+
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    it('handles results when saveSearchToHistory throws', async () => {
+      await mockSearchResult();
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      saveSearchToHistory.mockImplementationOnce(() => {
+        throw new Error('history failure');
+      });
+
+      await expect(
+        fetchSearchResults({ q: 'test' })(mockDispatch, mockGetState)
+      ).resolves.toBeUndefined();
+
+      expectResultsHandled();
+      expect(warn).toHaveBeenCalledTimes(1);
+    });
+
+    it('handles results with the real saveSearchToHistory and corrupted storage', async () => {
+      await mockSearchResult();
+      const actual = await vi.importActual(
+        '../../../components/SearchBar/previousSearchData'
+      );
+      saveSearchToHistory.mockImplementationOnce(actual.saveSearchToHistory);
+      vi.spyOn(console, 'warn').mockImplementation(() => {});
+      vi.spyOn(LocalStorageUtility, 'getItem').mockReturnValue('{"a":1}');
+      vi.spyOn(LocalStorageUtility, 'saveItem').mockImplementation(() => {});
+
+      await expect(
+        fetchSearchResults({ q: 'test' })(mockDispatch, mockGetState)
+      ).resolves.toBeUndefined();
+
+      expectResultsHandled();
     });
   });
 
