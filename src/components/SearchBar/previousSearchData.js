@@ -96,13 +96,17 @@ const readHistory = () => readStoredHistory().entries;
 const writeHistory = (entries, newer) =>
   safeSave(key, JSON.stringify([...entries, ...newer]));
 
-// Keeps at most maxStoredCount entries, evicting the lowest weightedLastSearch
-// first. The just-saved entry is never evicted.
-const capHistory = (entries, saved) => {
-  const excess = entries.length - maxStoredCount;
+// Keeps at most maxStoredCount entries in total, newer-version ones included.
+// Newer-version entries are preserved first, but room for the saved entry is
+// guaranteed: if they alone fill the budget, only the last maxStoredCount - 1
+// of them are kept. Current-version entries are evicted lowest
+// weightedLastSearch first and the just-saved entry is never evicted.
+const capHistory = (entries, saved, newer) => {
+  const keptNewer = newer.slice(-(maxStoredCount - 1));
+  const excess = entries.length + keptNewer.length - maxStoredCount;
 
   if (excess <= 0) {
-    return entries;
+    return { entries, newer: keptNewer };
   }
 
   const evicted = new Set(
@@ -111,7 +115,10 @@ const capHistory = (entries, saved) => {
       .sort((a, b) => a.weightedLastSearch - b.weightedLastSearch)
       .slice(0, excess)
   );
-  return entries.filter((entry) => !evicted.has(entry));
+  return {
+    entries: entries.filter((entry) => !evicted.has(entry)),
+    newer: keptNewer,
+  };
 };
 
 // Update weights every 5 days
@@ -205,7 +212,9 @@ export const saveSearchToHistory = (searchText, searchItem) => {
 
   updateWeights(jsonData);
 
-  writeHistory(capHistory(jsonData, saved), newer);
+  const capped = capHistory(jsonData, saved, newer);
+
+  writeHistory(capped.entries, capped.newer);
 };
 
 export const removeSearchFromHistory = (suggestion, callback) => {

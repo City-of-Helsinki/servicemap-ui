@@ -338,4 +338,38 @@ describe('previous search storage', () => {
       expect(names).not.toContain('item0');
     });
   });
+
+  it('applies the cap to the whole array including newer-version entries', () => {
+    const current = (i) => ({
+      ...validEntry,
+      searchText: `item${i}`,
+      weightedLastSearch: 1000 + i,
+    });
+    const newerEntries = (count) =>
+      Array.from({ length: count }, (_, i) => ({
+        searchText: `newer${i}`,
+        object_type: 'service',
+        v: 2,
+      }));
+    const saveAndRead = (stored) => {
+      store['history:new'] = JSON.stringify(stored);
+      saveSearchToHistory('fresh', { object_type: 'service' });
+      return JSON.parse(store['history:new']).map((e) => e.searchText);
+    };
+
+    const mixed = saveAndRead([
+      ...Array.from({ length: 50 }, (_, i) => current(i)),
+      ...newerEntries(3),
+    ]);
+    expect(mixed).toHaveLength(50);
+    expect(mixed).toContain('fresh');
+    expect(mixed).toEqual(expect.arrayContaining(['newer0', 'newer2']));
+    expect(mixed).not.toContain('item0');
+
+    const onlyNewer = saveAndRead(newerEntries(60));
+    expect(onlyNewer).toHaveLength(50);
+    expect(onlyNewer).toContain('fresh');
+    expect(onlyNewer).toContain('newer59');
+    expect(onlyNewer).not.toContain('newer10');
+  });
 });
