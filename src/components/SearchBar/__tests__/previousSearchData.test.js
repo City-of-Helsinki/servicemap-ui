@@ -86,6 +86,13 @@ describe('previous search storage', () => {
       { ...validEntry, weight: '1' },
       { ...validEntry, weightedLastSearch: null },
       { searchText: 'x', weight: 1, weightedLastSearch: 1 },
+      { ...validEntry, object_type: 'address', isExact: true },
+      {
+        ...validEntry,
+        object_type: 'address',
+        isExact: true,
+        municipality: null,
+      },
       validEntry,
     ]);
 

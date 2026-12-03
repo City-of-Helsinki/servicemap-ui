@@ -41,7 +41,10 @@ const isValidEntry = (entry) =>
   typeof entry.searchText === 'string' &&
   typeof entry.object_type === 'string' &&
   Number.isFinite(entry.weight) &&
-  Number.isFinite(entry.weightedLastSearch);
+  Number.isFinite(entry.weightedLastSearch) &&
+  // SuggestionBox reads municipality.name for exact addresses
+  (!entry.isExact ||
+    (!!entry.municipality && typeof entry.municipality === 'object'));
 
 // Entries written by a newer format: not used by this version, but preserved
 const isNewerVersionEntry = (entry) =>
