@@ -9,7 +9,7 @@ const halfDay = 43200000; // Half day in milliseconds
 
 // Only these fields are persisted per object_type; others keep base fields only
 const typeFields = {
-  address: ['name', 'municipality', 'isExact'],
+  address: ['name', 'full_name', 'municipality', 'isExact'],
   unit: ['id', 'name'],
   service: ['id', 'name'],
   servicenode: ['ids', 'name'],

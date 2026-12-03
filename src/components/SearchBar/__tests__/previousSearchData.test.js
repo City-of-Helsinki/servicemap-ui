@@ -169,6 +169,7 @@ describe('previous search storage', () => {
       {
         object_type: 'address',
         name,
+        full_name: name,
         municipality: { id: 'testcity', name: { fi: 'Testikaupunki' } },
         isExact: true,
       },
