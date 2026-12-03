@@ -225,6 +225,107 @@ describe('previous search safe parsing', () => {
     expect(JSON.parse(store['history:new'])).toContainEqual(newer);
   });
 
+  describe('valid data behaviour', () => {
+    const now = 1_700_000_000_000;
+    const halfDay = 43200000;
+    const readStored = () => JSON.parse(store['history:new']);
+
+    beforeEach(() => {
+      vi.useFakeTimers();
+      vi.setSystemTime(now);
+      store['history:updated'] = String(now + 1000);
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it('dedups by text (case-insensitive) and type, and increments weight', () => {
+      saveSearchToHistory('Same', { object_type: 'unit' });
+      saveSearchToHistory('same', { object_type: 'unit' });
+      saveSearchToHistory('same', { object_type: 'service' });
+
+      const stored = readStored();
+      expect(stored).toHaveLength(2);
+      expect(stored[0]).toMatchObject({
+        searchText: 'Same',
+        object_type: 'unit',
+        weight: 2,
+        weightedLastSearch: now + halfDay,
+      });
+      expect(stored[1]).toMatchObject({ object_type: 'service', weight: 1 });
+    });
+
+    it('decays weights every 5 days and clamps at 0', () => {
+      const entry = (searchText, weight) => ({
+        ...validEntry,
+        searchText,
+        weight,
+      });
+      const seed = () => {
+        store['history:new'] = JSON.stringify([entry('a', 3), entry('b', 0)]);
+      };
+
+      // First run only records the next update time
+      delete store['history:updated'];
+      seed();
+      saveSearchToHistory('new', { object_type: 'unit' });
+      expect(store['history:updated']).toBe(now);
+      expect(readStored().map((e) => e.weight)).toEqual([3, 0, 1]);
+
+      // Not yet due
+      store['history:updated'] = String(now + 1000);
+      seed();
+      saveSearchToHistory('new', { object_type: 'unit' });
+      expect(readStored().map((e) => e.weight)).toEqual([3, 0, 1]);
+
+      // Due: decay applies and next update moves 5 days ahead
+      store['history:updated'] = String(now - 1000);
+      seed();
+      saveSearchToHistory('new', { object_type: 'unit' });
+      expect(readStored().map((e) => e.weight)).toEqual([2, 0, 0]);
+      expect(store['history:updated']).toBe(now + halfDay * 10);
+    });
+
+    it('returns at most 5 deduplicated entries, newest weighted first', () => {
+      store['history:new'] = JSON.stringify([
+        ...Array.from({ length: 6 }, (_, i) => ({
+          ...validEntry,
+          searchText: `item${i}`,
+          weightedLastSearch: 100 + i,
+        })),
+        { ...validEntry, searchText: 'ITEM5', weightedLastSearch: 1 },
+        { ...validEntry, searchText: 'item5', object_type: 'unit' },
+      ]);
+
+      expect(getPreviousSearches().map((e) => e.searchText)).toEqual([
+        'item5',
+        'item5',
+        'item4',
+        'item3',
+        'item2',
+      ]);
+      expect(getFullHistory()).toHaveLength(8);
+    });
+
+    it('removes only the exact matching entry and runs the callback', () => {
+      const callback = vi.fn();
+      store['history:new'] = JSON.stringify([
+        validEntry,
+        { ...validEntry, object_type: 'unit' },
+        { ...validEntry, searchText: 'other' },
+      ]);
+
+      removeSearchFromHistory(validEntry, callback);
+
+      expect(readStored().map((e) => [e.searchText, e.object_type])).toEqual([
+        ['test', 'unit'],
+        ['other', 'service'],
+      ]);
+      expect(callback).toHaveBeenCalledTimes(1);
+    });
+  });
+
   it('caps history at 50, evicting lowest weightedLastSearch but never the saved entry', () => {
     const makeEntries = (start) =>
       Array.from({ length: 50 }, (_, i) => ({
