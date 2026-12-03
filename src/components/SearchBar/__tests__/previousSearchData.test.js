@@ -30,7 +30,7 @@ describe('previous search timestamps', () => {
   });
 });
 
-describe('previous search safe parsing', () => {
+describe('previous search storage', () => {
   let store;
   let warn;
 
@@ -116,7 +116,7 @@ describe('previous search safe parsing', () => {
     expect(warn).toHaveBeenCalledTimes(1);
   });
 
-  it('leaves a valid array untouched on all functions', () => {
+  it('leaves a valid array untouched and unwarned on all functions', () => {
     const second = {
       ...validEntry,
       searchText: 'other',
@@ -134,7 +134,6 @@ describe('previous search safe parsing', () => {
 
     saveSearchToHistory('test', { object_type: 'service' });
     expect(JSON.parse(store['history:new'])).toHaveLength(1);
-    expect(JSON.parse(store['history:new'])[0].weight).toBe(2);
     expect(warn).not.toHaveBeenCalled();
   });
 
@@ -185,24 +184,6 @@ describe('previous search safe parsing', () => {
     });
   });
 
-  it('keeps stored content on repeat saves without duplicating', () => {
-    const first = { object_type: 'unit', id: 1, name: { fi: 'Ensimmäinen' } };
-    saveSearchToHistory('Same', first);
-    saveSearchToHistory('same', {
-      object_type: 'unit',
-      id: 2,
-      name: { fi: 'Toinen' },
-    });
-
-    const stored = JSON.parse(store['history:new']);
-    expect(stored).toHaveLength(1);
-    expect(stored[0]).toMatchObject({
-      ...first,
-      searchText: 'Same',
-      weight: 2,
-    });
-  });
-
   it('discards unversioned entries, ignores newer-version entries and preserves them on write', () => {
     const legacy = { ...validEntry, searchText: 'legacy' };
     delete legacy.v;
@@ -240,16 +221,21 @@ describe('previous search safe parsing', () => {
       vi.useRealTimers();
     });
 
-    it('dedups by text (case-insensitive) and type, and increments weight', () => {
-      saveSearchToHistory('Same', { object_type: 'unit' });
-      saveSearchToHistory('same', { object_type: 'unit' });
+    it('dedups by text (case-insensitive) and type, increments weight and keeps stored content', () => {
+      const first = { object_type: 'unit', id: 1, name: { fi: 'First' } };
+      saveSearchToHistory('Same', first);
+      saveSearchToHistory('same', {
+        object_type: 'unit',
+        id: 2,
+        name: { fi: 'Second' },
+      });
       saveSearchToHistory('same', { object_type: 'service' });
 
       const stored = readStored();
       expect(stored).toHaveLength(2);
       expect(stored[0]).toMatchObject({
+        ...first,
         searchText: 'Same',
-        object_type: 'unit',
         weight: 2,
         weightedLastSearch: now + halfDay,
       });

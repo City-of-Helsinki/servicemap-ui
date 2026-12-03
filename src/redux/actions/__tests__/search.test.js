@@ -5,6 +5,7 @@ import {
   APIFetchError,
 } from '../../../utils/newFetch/HTTPClient';
 import fetchSearchResults from '../search';
+
 // Mock modules that fetchSearchResults depends on
 vi.mock('../../../utils/newFetch/ServiceMapAPI');
 vi.mock('../../../utils/newFetch/LinkedEventsAPI');
@@ -272,13 +273,19 @@ describe('fetchSearchResults', () => {
       saveSearchToHistory.mockImplementationOnce(actual.saveSearchToHistory);
       vi.spyOn(console, 'warn').mockImplementation(() => {});
       vi.spyOn(LocalStorageUtility, 'getItem').mockReturnValue('{"a":1}');
-      vi.spyOn(LocalStorageUtility, 'saveItem').mockImplementation(() => {});
+      const saveItem = vi
+        .spyOn(LocalStorageUtility, 'saveItem')
+        .mockImplementation(() => {});
 
       await expect(
         fetchSearchResults({ q: 'test' })(mockDispatch, mockGetState)
       ).resolves.toBeUndefined();
 
       expectResultsHandled();
+      expect(saveItem).toHaveBeenCalledWith(
+        'history:new',
+        expect.stringContaining('"searchText":"test"')
+      );
     });
   });
 
