@@ -18,11 +18,16 @@ const typeFields = {
 
 const pickStoredFields = (searchItem) => {
   const stored = { object_type: searchItem.object_type };
-  (typeFields[searchItem.object_type] || []).forEach((field) => {
-    if (searchItem[field] !== undefined) stored[field] = searchItem[field];
+  const fields = typeFields[searchItem.object_type] || [];
+
+  fields.forEach((field) => {
+    if (searchItem[field] !== undefined) {
+      stored[field] = searchItem[field];
+    }
   });
 
   const { municipality } = stored;
+
   if (municipality && typeof municipality === 'object') {
     stored.municipality = { id: municipality.id, name: municipality.name };
   }
@@ -59,9 +64,13 @@ const safeSave = (storageKey, value) => {
 // writers can keep them untouched.
 const readStoredHistory = () => {
   const raw = LocalStorageUtility.getItem(key);
-  if (!raw) return { entries: [], newer: [] };
+
+  if (!raw) {
+    return { entries: [], newer: [] };
+  }
 
   let parsed = null;
+
   try {
     parsed = JSON.parse(raw);
   } catch {
@@ -88,7 +97,10 @@ const writeHistory = (entries, newer) =>
 // first. The just-saved entry is never evicted.
 const capHistory = (entries, saved) => {
   const excess = entries.length - maxStoredCount;
-  if (excess <= 0) return entries;
+
+  if (excess <= 0) {
+    return entries;
+  }
 
   const evicted = new Set(
     entries

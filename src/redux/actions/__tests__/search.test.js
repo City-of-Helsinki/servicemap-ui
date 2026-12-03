@@ -231,6 +231,7 @@ describe('fetchSearchResults', () => {
     const mockSearchResult = async () => {
       const { default: ServiceMapAPI } =
         await import('../../../utils/newFetch/ServiceMapAPI');
+
       ServiceMapAPI.mockImplementation(function () {
         return {
           setOnProgressUpdate: vi.fn(),
@@ -243,6 +244,7 @@ describe('fetchSearchResults', () => {
       const dispatchedTypes = mockDispatch.mock.calls
         .filter((call) => typeof call[0] === 'object')
         .map((call) => call[0]?.type);
+
       expect(dispatchedTypes).toContain('SEARCH_RESULTS_FETCH_DATA_SUCCESS');
     };
 
@@ -252,7 +254,9 @@ describe('fetchSearchResults', () => {
 
     it('handles results when saveSearchToHistory throws', async () => {
       await mockSearchResult();
+
       const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
       saveSearchToHistory.mockImplementationOnce(() => {
         throw new Error('history failure');
       });
@@ -267,12 +271,16 @@ describe('fetchSearchResults', () => {
 
     it('handles results with the real saveSearchToHistory and corrupted storage', async () => {
       await mockSearchResult();
+
       const actual = await vi.importActual(
         '../../../components/SearchBar/previousSearchData'
       );
+
       saveSearchToHistory.mockImplementationOnce(actual.saveSearchToHistory);
+
       vi.spyOn(console, 'warn').mockImplementation(() => {});
       vi.spyOn(LocalStorageUtility, 'getItem').mockReturnValue('{"a":1}');
+
       const saveItem = vi
         .spyOn(LocalStorageUtility, 'saveItem')
         .mockImplementation(() => {});
