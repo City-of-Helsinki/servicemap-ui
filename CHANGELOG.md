@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.19.2](https://github.com/City-of-Helsinki/servicemap-ui/compare/servicemap-ui-v2.19.1...servicemap-ui-v2.19.2) (2026-12-03)
+
+
+### Dependencies
+
+* Bump react-router from 8.3.0 to 8.5.1 ([063773b](https://github.com/City-of-Helsinki/servicemap-ui/commit/063773bee57371a164a32c2e7690d400623c869b))
+
 ## [2.19.1](https://github.com/City-of-Helsinki/servicemap-ui/compare/servicemap-ui-v2.19.0...servicemap-ui-v2.19.1) (2026-11-18)
 
 
