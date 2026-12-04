@@ -6,6 +6,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useLocation } from 'react-router';
 
 import config from '../../config';
+import featureFlags from '../../config/featureFlags';
 import {
   AlertBox,
   BottomNav,
@@ -90,6 +91,13 @@ const createContentStyles = (
     sidebarContent: {
       height: '100%',
     },
+    cookiePage: {
+      width: '100%',
+    },
+    cookiePageContent: {
+      textAlign: 'left',
+      paddingBottom: '1rem',
+    },
     bottomAligner: {
       height: bottomNavHeight,
       padding: 4,
@@ -125,13 +133,16 @@ function DefaultLayout() {
   const isSmallScreen = useMediaQuery(`(max-width:${smallScreenBreakpoint}px)`);
   const fullMobileMap = new URLSearchParams(location.search).get('showMap'); // If mobile map view
   const landscape = useMediaQuery('(min-device-aspect-ratio: 1/1)');
+  const isCookiesPage =
+    featureFlags.smCookies && /\/cookies\/?$/.test(location.pathname);
 
+  // Alerts are only shown on map views, so skip fetching them on the cookies page
   useEffect(() => {
-    if (dispatch) {
+    if (dispatch && !isCookiesPage) {
       dispatch(fetchErrors());
       dispatch(fetchNews());
     }
-  }, [dispatch]);
+  }, [dispatch, isCookiesPage]);
 
   /*
     This is for customising cookie consent modal styling. That is separated with shadow-root
@@ -235,7 +246,8 @@ function DefaultLayout() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const printClass = `ǹo-print${showPrintView ? ' sr-only' : ''}`;
+  const printViewActive = showPrintView && !isCookiesPage;
+  const printClass = `ǹo-print${printViewActive ? ' sr-only' : ''}`;
 
   return (
     <ErrorProvider value={{ error, setError }}>
@@ -249,34 +261,50 @@ function DefaultLayout() {
             {/* Jump link to main content for screenreaders
               Must be first interactable element on page */}
             <FocusableSRLinks items={srLinks} />
-            <PrintProvider value={togglePrint}>
+            <PrintProvider value={isCookiesPage ? null : togglePrint}>
               <TopBar smallScreen={isSmallScreen} />
             </PrintProvider>
           </div>
-          {showPrintView && <PrintView togglePrintView={togglePrint} />}
+          {printViewActive && <PrintView togglePrintView={togglePrint} />}
           <div id="activeRoot" style={styles.activeRoot} className={printClass}>
-            <main className="SidebarWrapper" style={styles.sidebar}>
-              <AlertBox />
-              <div style={styles.sidebarContent} aria-hidden={false}>
+            <main
+              className="SidebarWrapper"
+              style={{
+                ...(!isCookiesPage ? styles.sidebar : styles.cookiePage),
+              }}
+            >
+              {!isCookiesPage && <AlertBox />}
+              <div
+                style={{
+                  ...(!isCookiesPage
+                    ? styles.sidebarContent
+                    : styles.cookiePageContent),
+                }}
+                aria-hidden={false}
+              >
                 <DefaultRoutes />
               </div>
             </main>
-            <Typography style={visuallyHidden}>
-              {intl.formatMessage({ id: 'map.ariaLabel' })}
-            </Typography>
-            <div style={styles.map}>
-              {isClient ? (
-                <Suspense fallback={<Loading />}>
-                  <MapView
-                    sidebarHidden={sidebarHidden}
-                    toggleSidebar={toggleSidebar}
-                    isMobile={!!isMobile}
-                  />
-                </Suspense>
-              ) : (
-                <Loading />
-              )}
-            </div>
+            {!isCookiesPage && (
+              <Typography style={visuallyHidden}>
+                {intl.formatMessage({ id: 'map.ariaLabel' })}
+              </Typography>
+            )}
+            {!isCookiesPage && (
+              <div style={styles.map}>
+                {isClient ? (
+                  <Suspense fallback={<Loading />}>
+                    <MapView
+                      sidebarHidden={sidebarHidden}
+                      toggleSidebar={toggleSidebar}
+                      isMobile={!!isMobile}
+                    />
+                  </Suspense>
+                ) : (
+                  <Loading />
+                )}
+              </div>
+            )}
           </div>
 
           {isMobile ? (

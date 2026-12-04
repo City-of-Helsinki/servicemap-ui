@@ -415,6 +415,7 @@ export default {
   'general.showOnMap': 'Visa på kartan',
   'general.open': 'Öppna',
   'general.page.close': 'Stäng sidan',
+  'general.pageTitles.cookies': 'Kakinställningar',
   'general.pageTitles.home': 'Hemsida',
   'general.pageTitles.search': 'Sökresultatsida',
   'general.pageTitles.unit': 'Vy med verksamhetsställen',

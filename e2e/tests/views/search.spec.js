@@ -493,7 +493,7 @@ test.describe('Search view custom url with city and org param test', () => {
     const searchPage = new SearchPage(page);
 
     // Set initial city preference
-    await searchPage.setLocalStorage('SM:espoo', 'true');
+    await searchPage.setLocalStorage('SM:city:espoo', 'true');
 
     // Check default view (Espoo)
     await page.goto(bathUrl);
@@ -536,7 +536,7 @@ test.describe('Search view custom url with city and org param test', () => {
     const searchPage = new SearchPage(page);
 
     // Set initial city preference
-    await searchPage.setLocalStorage('SM:espoo', 'true');
+    await searchPage.setLocalStorage('SM:city:espoo', 'true');
 
     // Check embedded view with default settings
     await page.goto(embedBathUrl);
@@ -581,7 +581,7 @@ test.describe('Search view custom url with city and org param test', () => {
     const searchPage = new SearchPage(page);
 
     // Set initial organization preference
-    await searchPage.setLocalStorage(`SM:${searchPage.ESPOO_ORG}`, 'true');
+    await searchPage.setLocalStorage(`SM:organization:${searchPage.ESPOO_ORG}`, 'true');
 
     // Check default view (Espoo)
     await page.goto(bathUrl);
@@ -622,7 +622,7 @@ test.describe('Search view custom url with city and org param test', () => {
     const searchPage = new SearchPage(page);
 
     // Set initial organization preference
-    await searchPage.setLocalStorage(`SM:${searchPage.ESPOO_ORG}`, 'true');
+    await searchPage.setLocalStorage(`SM:organization:${searchPage.ESPOO_ORG}`, 'true');
 
     // Check embedded view with default settings
     await page.goto(embedBathUrl);
@@ -719,9 +719,9 @@ test.describe('Search view should set settings to url test', () => {
     // Set initial user settings
     await searchPage.setLocalStorage('SM:hearingAid', 'true');
     await searchPage.setLocalStorage('SM:mobility', 'rollator');
-    await searchPage.setLocalStorage(`SM:${searchPage.ESPOO_ORG}`, 'true');
-    await searchPage.setLocalStorage('SM:helsinki', 'true');
-    await searchPage.setLocalStorage('SM:kauniainen', 'true');
+    await searchPage.setLocalStorage(`SM:organization:${searchPage.ESPOO_ORG}`, 'true');
+    await searchPage.setLocalStorage('SM:city:helsinki', 'true');
+    await searchPage.setLocalStorage('SM:city:kauniainen', 'true');
 
     // Navigate to bath search
     await page.goto(bathUrl);

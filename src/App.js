@@ -6,7 +6,11 @@ import './App.css';
 
 import { StyledEngineProvider } from '@mui/material';
 // To add css variables for hds components
-import { CookieBanner, CookieConsentContextProvider } from 'hds-react';
+import {
+  CookieBanner,
+  CookieConsentContextProvider,
+  useCookieConsentContext,
+} from 'hds-react';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { IntlProvider, useIntl } from 'react-intl';
@@ -65,6 +69,13 @@ function MetaTags() {
   );
 }
 
+// HDS CookieBanner does not remove its banner element when unmounted
+function RemoveCookieBannerOnUnmount() {
+  const { removeBanner } = useCookieConsentContext();
+  useEffect(() => () => removeBanner(), [removeBanner]);
+  return null;
+}
+
 function App() {
   const locale = useSelector(getLocale);
   const intlData = LocaleUtility.intlData(locale);
@@ -107,6 +118,11 @@ function App() {
   }, [location.pathname, location.search, mobility, senses]);
 
   const cookieConsentProps = useCookieConsentSettings();
+  // Banner and settings page providers must not be mounted at the same time:
+  // both would create the shared HDS instance and race its initialization
+  const isCookiesPage = /\/cookies\/?$/.test(location.pathname);
+  const showCookieBanner =
+    mounted && !isEmbed() && featureFlags.smCookies && !isCookiesPage;
 
   return (
     <StyledEngineProvider>
@@ -122,9 +138,10 @@ function App() {
             </Routes>
             <Navigator />
             <DataFetcher />
-            {mounted && !isEmbed() && featureFlags.smCookies && (
+            {showCookieBanner && (
               <CookieConsentContextProvider {...cookieConsentProps}>
                 <CookieBanner />
+                <RemoveCookieBannerOnUnmount />
               </CookieConsentContextProvider>
             )}
           </div>

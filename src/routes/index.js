@@ -1,8 +1,12 @@
+import { CookieConsentContextProvider, CookieSettingsPage } from 'hds-react';
 import PropTypes from 'prop-types';
 import React from 'react';
 import { Route, Routes } from 'react-router';
 
+import featureFlags from '../../config/featureFlags';
 import { ErrorTrigger } from '../components';
+import useCookieConsentReady from '../config/useCookieConsentReady';
+import useCookieConsentSettings from '../config/useCookieConsentSettings';
 import PageHandler from '../layouts/components/PageHandler';
 import ViewTitle from '../layouts/components/ViewTitle';
 import AddressView from '../views/AddressView';
@@ -189,6 +193,20 @@ function Info() {
   );
 }
 
+function Cookies() {
+  const cookieConsentProps = useCookieConsentSettings();
+  const consentReady = useCookieConsentReady();
+  return (
+    <TitleWrapper messageId="general.pageTitles.cookies">
+      <PageWrapper headMsgId="general.pageTitles.cookies" page="cookies">
+        <CookieConsentContextProvider {...cookieConsentProps}>
+          {consentReady && <CookieSettingsPage />}
+        </CookieConsentContextProvider>
+      </PageWrapper>
+    </TitleWrapper>
+  );
+}
+
 function Feedback() {
   return (
     <TitleWrapper messageId="general.pageTitles.feedback">
@@ -307,6 +325,7 @@ export const DefaultRoutes = () => (
       }
     />
     <Route path="info/:page?" element={<Info />} />
+    {featureFlags.smCookies && <Route path="cookies" element={<Cookies />} />}
     <Route path="" element={<Home />} />
     <Route path="*" element={<ErrorTrigger error="badUrl" />} />
   </Routes>

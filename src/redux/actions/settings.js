@@ -58,7 +58,7 @@ export const toggleCity = (values) => async (dispatch) => {
     selection: citySettings,
   });
   config.cities.forEach((city) => {
-    LocalStorageUtility.saveItem(city, values[city]); // Save values to localStorage
+    LocalStorageUtility.saveItem(`city:${city}`, values[city]); // Save values to localStorage
   });
 };
 
@@ -75,7 +75,10 @@ export const toggleOrganization = (values) => async (dispatch) => {
     selection: organizationSettings,
   });
   config.organizations.forEach((organization) => {
-    LocalStorageUtility.saveItem(organization.id, values[organization.id]);
+    LocalStorageUtility.saveItem(
+      `organization:${organization.id}`,
+      values[organization.id]
+    );
   });
 };
 

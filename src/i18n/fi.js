@@ -408,6 +408,7 @@ export default {
   'general.showOnMap': 'Näytä kartalla',
   'general.open': 'Avaa',
   'general.page.close': 'Sulje sivu',
+  'general.pageTitles.cookies': 'Evästeasetukset',
   'general.pageTitles.home': 'Etusivu',
   'general.pageTitles.search': 'Hakutulossivu',
   'general.pageTitles.unit': 'Toimipistesivu',

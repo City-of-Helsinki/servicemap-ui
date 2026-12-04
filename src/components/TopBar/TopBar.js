@@ -15,6 +15,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useLocation } from 'react-router';
 
 import config from '../../../config';
+import featureFlags from '../../../config/featureFlags';
 import { setMapType } from '../../redux/actions/settings';
 import { changeTheme } from '../../redux/actions/user';
 import {
@@ -28,6 +29,7 @@ import {
 } from '../../redux/selectors/user';
 import { focusToViewTitle } from '../../utils/accessibility';
 import { useNavigationParams } from '../../utils/address';
+import LocalStorageUtility from '../../utils/localStorage';
 import { isHomePage } from '../../utils/path';
 import SettingsUtility from '../../utils/settings';
 import DesktopComponent from '../DesktopComponent';
@@ -105,7 +107,7 @@ function TopBar(props) {
       ? 'accessible_map'
       : SettingsUtility.defaultMapType;
 
-    localStorage.setItem('theme', newTheme);
+    LocalStorageUtility.saveItem('theme', newTheme);
 
     dispatch(changeTheme(newTheme));
     dispatch(setMapType(newMapType));
@@ -113,7 +115,7 @@ function TopBar(props) {
 
   // Retrieve the theme from local storage when the app is loaded
   useEffect(() => {
-    const savedTheme = localStorage.getItem('theme');
+    const savedTheme = LocalStorageUtility.getItem('theme');
     if (savedTheme) {
       dispatch(changeTheme(savedTheme));
     }
@@ -163,6 +165,10 @@ function TopBar(props) {
 
       case 'info':
         navigator.push('info');
+        break;
+
+      case 'cookies':
+        navigator.push('cookies');
         break;
 
       default:
@@ -246,6 +252,14 @@ function TopBar(props) {
                         undefined,
                         'AccessibilityStatementLink'
                       )}
+                      {featureFlags.smCookies &&
+                        topBarLink(
+                          'general.pageTitles.cookies',
+                          () => handleNavigation('cookies'),
+                          currentPage === 'cookies',
+                          undefined,
+                          'CookiesLink'
+                        )}
                       {topBarLink(
                         'general.pageTitles.info',
                         () => handleNavigation('info'),

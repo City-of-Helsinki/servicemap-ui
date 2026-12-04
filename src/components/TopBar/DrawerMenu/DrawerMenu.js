@@ -9,6 +9,7 @@ import { FormattedMessage } from 'react-intl';
 import { useDispatch, useSelector } from 'react-redux';
 
 import config from '../../../../config';
+import featureFlags from '../../../../config/featureFlags';
 import { changeTheme } from '../../../redux/actions/user';
 import {
   getLocale,
@@ -144,6 +145,18 @@ function DrawerMenu(props) {
           'AccessibilityStatementButton'
         )}
         <Divider />
+        {featureFlags.smCookies && (
+          <>
+            {menuSecondaryButton(
+              'general.pageTitles.cookies',
+              'cookies',
+              null,
+              true,
+              'CookiesButton'
+            )}
+            <Divider />
+          </>
+        )}
         {menuSecondaryButton(
           'home.send.feedback',
           'feedback',
