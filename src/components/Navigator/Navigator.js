@@ -36,7 +36,8 @@ const NavigatorComponent = forwardRef((props, ref) => {
     (target, data, embed) => {
       const locale = params && params.lng;
 
-      const isEmbeddableView = target !== 'info' && target !== 'feedback';
+      const isEmbeddableView =
+        target !== 'info' && target !== 'feedback' && target !== 'cookies';
 
       let embedValue = false;
 

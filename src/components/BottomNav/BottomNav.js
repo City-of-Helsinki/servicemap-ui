@@ -13,6 +13,7 @@ import { useSelector } from 'react-redux';
 import { useLocation } from 'react-router';
 
 import config from '../../../config';
+import featureFlags from '../../../config/featureFlags';
 import {
   selectBreadcrumb,
   selectNavigator,
@@ -35,6 +36,9 @@ function BottomNav() {
   const [mapSettingsOpen, setMapSettingsOpen] = useState(false);
 
   const mapPage = location.search.indexOf('showMap=true') > -1;
+  // Tools (map settings) need the map, which is not shown on the cookies page
+  const isCookiesPage =
+    featureFlags.smCookies && /\/cookies\/?$/.test(location.pathname);
 
   const handleBackButton = () => {
     if (navigator) {
@@ -117,7 +121,7 @@ function BottomNav() {
         </StyledDiv>
       </StyledDrawer>
       <StyledDrawer
-        open={mapSettingsOpen}
+        open={mapSettingsOpen && !isCookiesPage}
         anchor="top"
         hideBackdrop
         transitionDuration={0}
@@ -157,11 +161,13 @@ function BottomNav() {
               label={intl.formatMessage({ id: 'general.ownSettings' })}
               icon={<AccountCircle />}
             />
-            <StyledBottomNavigationAction
-              small={+small}
-              label={intl.formatMessage({ id: 'general.tools' })}
-              icon={<Settings />}
-            />
+            {!isCookiesPage && (
+              <StyledBottomNavigationAction
+                small={+small}
+                label={intl.formatMessage({ id: 'general.tools' })}
+                icon={<Settings />}
+              />
+            )}
           </StyledBottomNavigation>
         </StyledPaper>
       </nav>

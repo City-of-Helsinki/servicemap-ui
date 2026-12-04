@@ -36,6 +36,9 @@ class MenuButton extends React.Component {
   };
 
   handleItemClick = (event, item) => {
+    if (item?.disabled) {
+      return;
+    }
     this.handleClose(event);
     item.onClick();
   };
@@ -86,6 +89,8 @@ class MenuButton extends React.Component {
                 id={v.id}
                 key={v.key}
                 role="link"
+                disabled={v.disabled}
+                aria-disabled={v.disabled || undefined}
                 onClick={(e) => this.handleItemClick(e, v)}
                 onKeyDown={keyboardHandler(
                   (e) => this.handleClose(e, true),
@@ -183,6 +188,9 @@ const StyledMenuItemButton = styled(ButtonBase)(({ theme }) => ({
   justifyContent: 'start',
   alignItems: 'center',
   cursor: 'pointer',
+  '&.Mui-disabled': {
+    opacity: 0.5,
+  },
   ...theme.typography.body2,
   // Text element
   '& p': {
@@ -233,6 +241,7 @@ MenuButton.propTypes = {
       id: PropTypes.string,
       text: PropTypes.string.isRequired,
       onClick: PropTypes.func.isRequired,
+      disabled: PropTypes.bool,
     })
   ).isRequired,
 };

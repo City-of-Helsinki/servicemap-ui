@@ -68,6 +68,201 @@
           }
         }
       ]
+    },
+    {
+      "groupId": "essential",
+      "title": {
+        "fi": "Välttämättömät toiminnalliset evästeet",
+        "sv": "Nödvändiga funktionella cookies",
+        "en": "Essential cookies"
+      },
+      "description": {
+        "fi": "Palvelukartta tallentaa selaimen paikalliseen tallennustilaan asetuksia, jotka käyttäjä on valinnut, kuten saavutettavuusasetukset, kartan tyyppi, kaupunki- ja organisaatiorajaukset, kontrastiteema sekä hakuhistoria. Tiedot pysyvät selaimessa, kunnes käyttäjä poistaa ne.",
+        "sv": "Servicekarta sparar användarens val i webbläsarens lokala lagring, till exempel tillgänglighetsinställningar, karttyp, stads- och organisationsfilter, kontrasttema och sökhistorik. Uppgifterna finns kvar i webbläsaren tills användaren tar bort dem.",
+        "en": "The Service map stores settings chosen by the user in the browser's local storage, such as accessibility settings, map type, city and organization filters, contrast theme and search history. The data stays in the browser until the user removes it."
+      },
+      "cookies": [
+        {
+          "name": "SM:mobility",
+          "host": "palvelukartta.hel.fi",
+          "storageType": 2,
+          "description": {
+            "fi": "Tallentaa käyttäjän valitseman liikkumisrajoitteen asetuksen.",
+            "sv": "Sparar användarens valda inställning för rörelsebegränsning.",
+            "en": "Stores the mobility setting selected by the user."
+          },
+          "expiration": {
+            "fi": "Pysyvä",
+            "sv": "Permanent",
+            "en": "Permanent"
+          }
+        },
+        {
+          "name": "SM:hearingAid",
+          "host": "palvelukartta.hel.fi",
+          "storageType": 2,
+          "description": {
+            "fi": "Tallentaa käyttäjän valitseman kuulolaiteasetuksen.",
+            "sv": "Sparar användarens valda inställning för hörapparat.",
+            "en": "Stores the hearing aid setting selected by the user."
+          },
+          "expiration": {
+            "fi": "Pysyvä",
+            "sv": "Permanent",
+            "en": "Permanent"
+          }
+        },
+        {
+          "name": "SM:visuallyImpaired",
+          "host": "palvelukartta.hel.fi",
+          "storageType": 2,
+          "description": {
+            "fi": "Tallentaa käyttäjän valitseman näkörajoitteen asetuksen.",
+            "sv": "Sparar användarens valda inställning för synnedsättning.",
+            "en": "Stores the visual impairment setting selected by the user."
+          },
+          "expiration": {
+            "fi": "Pysyvä",
+            "sv": "Permanent",
+            "en": "Permanent"
+          }
+        },
+        {
+          "name": "SM:colorblind",
+          "host": "palvelukartta.hel.fi",
+          "storageType": 2,
+          "description": {
+            "fi": "Tallentaa käyttäjän valitseman värisokeusasetuksen.",
+            "sv": "Sparar användarens valda inställning för färgblindhet.",
+            "en": "Stores the colorblindness setting selected by the user."
+          },
+          "expiration": {
+            "fi": "Pysyvä",
+            "sv": "Permanent",
+            "en": "Permanent"
+          }
+        },
+        {
+          "name": "SM:mapType",
+          "host": "palvelukartta.hel.fi",
+          "storageType": 2,
+          "description": {
+            "fi": "Tallentaa käyttäjän valitseman karttatyypin.",
+            "sv": "Sparar användarens valda karttyp.",
+            "en": "Stores the map type selected by the user."
+          },
+          "expiration": {
+            "fi": "Pysyvä",
+            "sv": "Permanent",
+            "en": "Permanent"
+          }
+        },
+        {
+          "name": "SM:settingsCollapsed",
+          "host": "palvelukartta.hel.fi",
+          "storageType": 2,
+          "description": {
+            "fi": "Tallentaa tiedon siitä, onko asetusvalikko auki vai suljettu.",
+            "sv": "Sparar om inställningsmenyn är öppen eller stängd.",
+            "en": "Stores whether the settings menu is open or closed."
+          },
+          "expiration": {
+            "fi": "Pysyvä",
+            "sv": "Permanent",
+            "en": "Permanent"
+          }
+        },
+        {
+          "name": "SM:history:new",
+          "host": "palvelukartta.hel.fi",
+          "storageType": 2,
+          "description": {
+            "fi": "Tallentaa käyttäjän aiemmat hakusanat hakuehdotuksia varten.",
+            "sv": "Sparar användarens tidigare sökord för sökförslag.",
+            "en": "Stores the user's previous search terms for search suggestions."
+          },
+          "expiration": {
+            "fi": "Pysyvä",
+            "sv": "Permanent",
+            "en": "Permanent"
+          }
+        },
+        {
+          "name": "SM:history:updated",
+          "host": "palvelukartta.hel.fi",
+          "storageType": 2,
+          "description": {
+            "fi": "Tallentaa ajankohdan, jolloin hakuhistorian painotukset päivitetään seuraavan kerran.",
+            "sv": "Sparar tidpunkten för nästa uppdatering av sökhistorikens viktning.",
+            "en": "Stores the time of the next update of the search history weights."
+          },
+          "expiration": {
+            "fi": "Pysyvä",
+            "sv": "Permanent",
+            "en": "Permanent"
+          }
+        },
+        {
+          "name": "SM:alertMessage",
+          "host": "palvelukartta.hel.fi",
+          "storageType": 2,
+          "description": {
+            "fi": "Tallentaa tiedon käyttäjän jo näkemästä ilmoituksesta, jotta sitä ei näytetä uudelleen.",
+            "sv": "Sparar information om meddelandet som användaren redan sett så att det inte visas igen.",
+            "en": "Stores the alert message the user has already seen so that it is not shown again."
+          },
+          "expiration": {
+            "fi": "Pysyvä",
+            "sv": "Permanent",
+            "en": "Permanent"
+          }
+        },
+        {
+          "name": "SM:theme",
+          "host": "palvelukartta.hel.fi",
+          "storageType": 2,
+          "description": {
+            "fi": "Tallentaa käyttäjän valitseman kontrastiteeman.",
+            "sv": "Sparar användarens valda kontrasttema.",
+            "en": "Stores the contrast theme selected by the user."
+          },
+          "expiration": {
+            "fi": "Pysyvä",
+            "sv": "Permanent",
+            "en": "Permanent"
+          }
+        },
+        {
+          "name": "SM:city:*",
+          "host": "palvelukartta.hel.fi",
+          "storageType": 2,
+          "description": {
+            "fi": "Tallentaa käyttäjän valitsemat kaupunkirajaukset. Jokaiselle kaupungille tallennetaan oma arvo.",
+            "sv": "Sparar användarens valda stadsfilter. Ett eget värde sparas för varje stad.",
+            "en": "Stores the city filters selected by the user. A separate value is stored for each city."
+          },
+          "expiration": {
+            "fi": "Pysyvä",
+            "sv": "Permanent",
+            "en": "Permanent"
+          }
+        },
+        {
+          "name": "SM:organization:*",
+          "host": "palvelukartta.hel.fi",
+          "storageType": 2,
+          "description": {
+            "fi": "Tallentaa käyttäjän valitsemat palveluntuottajarajaukset. Jokaiselle palveluntuottajalle tallennetaan oma arvo.",
+            "sv": "Sparar användarens valda organisationsfilter. Ett eget värde sparas för varje organisation.",
+            "en": "Stores the organization filters selected by the user. A separate value is stored for each organization."
+          },
+          "expiration": {
+            "fi": "Pysyvä",
+            "sv": "Permanent",
+            "en": "Permanent"
+          }
+        }
+      ]
     }
   ],
   "optionalGroups": [

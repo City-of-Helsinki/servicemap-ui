@@ -147,6 +147,7 @@ function ToolMenu({ setMeasuringMode }) {
       id: 'PrintToolMenuButton',
       text: intl.formatMessage({ id: 'tool.print' }),
       icon: <StyledPrintIcon />,
+      disabled: typeof togglePrintView !== 'function',
       onClick: () => {
         if (typeof togglePrintView === 'function') {
           togglePrintView();

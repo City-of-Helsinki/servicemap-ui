@@ -54,6 +54,10 @@ const paths = {
     generate: () => '/feedback',
     regex: /\/[a-zA-Z]{2}\/feedback/
   },
+  cookies: {
+    generate: () => '/cookies',
+    regex: /\/[a-zA-Z]{2}\/cookies/
+  },
   area: {
     generate: selected => `/area${selected ? `?selected=${selected}` : ''}`,
     regex: /\/[a-zA-Z]{2}\/area/

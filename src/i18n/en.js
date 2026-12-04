@@ -412,6 +412,7 @@ export default {
   'general.showOnMap': 'Show on map',
   'general.open': 'Open',
   'general.page.close': 'Close page',
+  'general.pageTitles.cookies': 'Cookie settings',
   'general.pageTitles.home': 'Home page',
   'general.pageTitles.search': 'Search results page',
   'general.pageTitles.unit': 'Service point page',

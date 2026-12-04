@@ -66,6 +66,7 @@ function PageHandler(props) {
     'info',
     'serviceTree',
     'feedback',
+    'cookies',
     'mobilityTree',
   ];
 

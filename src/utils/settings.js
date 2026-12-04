@@ -125,12 +125,14 @@ class SettingsUtility {
     };
 
     config.cities.forEach((city) => {
-      settings.cities[city] = LocalStorageUtility.getItem(city) === 'true';
+      settings.cities[city] =
+        LocalStorageUtility.getItem(`city:${city}`) === 'true';
     });
 
     config.organizations.forEach((organization) => {
       settings.organizations[organization.id] =
-        LocalStorageUtility.getItem(organization.id) === 'true';
+        LocalStorageUtility.getItem(`organization:${organization.id}`) ===
+        'true';
     });
 
     return settings;

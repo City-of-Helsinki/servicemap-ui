@@ -35,6 +35,7 @@ DropDownMenuButton.propTypes = {
       id: PropTypes.string,
       text: PropTypes.string.isRequired,
       onClick: PropTypes.func.isRequired,
+      disabled: PropTypes.bool,
     })
   ).isRequired,
   innerRef: PropTypes.objectOf(PropTypes.any),
