@@ -1,5 +1,28 @@
 # Changelog
 
+## [2.19.3](https://github.com/City-of-Helsinki/servicemap-ui/compare/servicemap-ui-v2.19.2...servicemap-ui-v2.19.3) (2026-12-07)
+
+
+### Bug Fixes
+
+* IsValidEntry type validators Refs: PL-328 ([cb6dbe0](https://github.com/City-of-Helsinki/servicemap-ui/commit/cb6dbe0bb4120236c3827328f003ebc290d731ac))
+* PreviousSearchData cap search history to 50 Refs: PL-238 ([cb6dbe0](https://github.com/City-of-Helsinki/servicemap-ui/commit/cb6dbe0bb4120236c3827328f003ebc290d731ac))
+* PreviousSearchData handle mixed entries cap Refs: PL-328 ([cb6dbe0](https://github.com/City-of-Helsinki/servicemap-ui/commit/cb6dbe0bb4120236c3827328f003ebc290d731ac))
+* PreviousSearchData history entries versioning Refs: PL-328 ([cb6dbe0](https://github.com/City-of-Helsinki/servicemap-ui/commit/cb6dbe0bb4120236c3827328f003ebc290d731ac))
+* PreviousSearchData history fields whitelist Refs: PL-328 ([cb6dbe0](https://github.com/City-of-Helsinki/servicemap-ui/commit/cb6dbe0bb4120236c3827328f003ebc290d731ac))
+* PreviousSearchData history include full_name Refs: PL-328 ([cb6dbe0](https://github.com/City-of-Helsinki/servicemap-ui/commit/cb6dbe0bb4120236c3827328f003ebc290d731ac))
+* PreviousSearchData history parsing Refs: PL-328 ([cb6dbe0](https://github.com/City-of-Helsinki/servicemap-ui/commit/cb6dbe0bb4120236c3827328f003ebc290d731ac))
+* PreviousSearchData isValidEntry check minicipality Refs: PL-328 ([cb6dbe0](https://github.com/City-of-Helsinki/servicemap-ui/commit/cb6dbe0bb4120236c3827328f003ebc290d731ac))
+* PreviousSearchData safeSave helper Refs: PL-328 ([cb6dbe0](https://github.com/City-of-Helsinki/servicemap-ui/commit/cb6dbe0bb4120236c3827328f003ebc290d731ac))
+* Search action saveSearchToHistory error handling Refs: PL-328 ([cb6dbe0](https://github.com/City-of-Helsinki/servicemap-ui/commit/cb6dbe0bb4120236c3827328f003ebc290d731ac))
+
+
+### Dependencies
+
+* Bump cross-spawn from 7.0.6 to 7.1.2 ([42fe997](https://github.com/City-of-Helsinki/servicemap-ui/commit/42fe997839383f7e54b7d5aaee2ffe40a4e86e03))
+* Bump dompurify from 3.4.17 to 3.5.0 ([c549b19](https://github.com/City-of-Helsinki/servicemap-ui/commit/c549b1902cd2b2704dc6a777f5c5508366ce73ef))
+* Bump ws from 8.21.0 to 8.23.1 ([fe8829d](https://github.com/City-of-Helsinki/servicemap-ui/commit/fe8829dc090e448bb678a26bd8403f1410db19e8))
+
 ## [2.19.2](https://github.com/City-of-Helsinki/servicemap-ui/compare/servicemap-ui-v2.19.1...servicemap-ui-v2.19.2) (2026-12-03)
 
 
