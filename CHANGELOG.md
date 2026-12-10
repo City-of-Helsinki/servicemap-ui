@@ -1,5 +1,21 @@
 # Changelog
 
+## [2.20.0](https://github.com/City-of-Helsinki/servicemap-ui/compare/servicemap-ui-v2.19.3...servicemap-ui-v2.20.0) (2026-12-10)
+
+
+### Features
+
+* Cookie banner essential cookies Refs: PL-327 ([36bbfa8](https://github.com/City-of-Helsinki/servicemap-ui/commit/36bbfa8505c3a88c75eb89318967671f7c7c2dd1))
+* CookieSettingsPage Refs: PL-327 ([36bbfa8](https://github.com/City-of-Helsinki/servicemap-ui/commit/36bbfa8505c3a88c75eb89318967671f7c7c2dd1))
+
+
+### Bug Fixes
+
+* Hide map tools button on cookies page Refs: PL-327 ([36bbfa8](https://github.com/City-of-Helsinki/servicemap-ui/commit/36bbfa8505c3a88c75eb89318967671f7c7c2dd1))
+* InfoView use internal cookies link Refs: PL-327 ([e3ab92c](https://github.com/City-of-Helsinki/servicemap-ui/commit/e3ab92c3a98bb757b6becdd04fc471819cf6bbab))
+* Remove cookie banner on unmount Refs: PL-327 ([36bbfa8](https://github.com/City-of-Helsinki/servicemap-ui/commit/36bbfa8505c3a88c75eb89318967671f7c7c2dd1))
+* Store city organization key prefixes Refs: PL-327 ([36bbfa8](https://github.com/City-of-Helsinki/servicemap-ui/commit/36bbfa8505c3a88c75eb89318967671f7c7c2dd1))
+
 ## [2.19.3](https://github.com/City-of-Helsinki/servicemap-ui/compare/servicemap-ui-v2.19.2...servicemap-ui-v2.19.3) (2026-12-07)
 
 
