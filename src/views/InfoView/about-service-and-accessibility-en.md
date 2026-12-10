@@ -147,4 +147,4 @@ Data collected for visitor statistics is made anonymous, so it cannot be traced 
 - the type of browser
 - regional location data, which cannot be used to identify the user
 
-Read more about the service cookies on the [City of Helsinki website pages on Data protection.](https://www.hel.fi/en/cookie-settings)
+Read more about the service cookies on the [City of Helsinki website pages on Data protection.](/cookies)
