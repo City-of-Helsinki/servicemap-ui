@@ -147,4 +147,4 @@ Uppgifterna som samlats in för besökarstatistiken över tjänsten anonymiseras
 - typ av webbläsare
 - lokala positionsdata som inte kan identifiera användaren
 
-Mer information om kakor: [Webbtjänstens dataskydd | Helsingfors stad](https://www.hel.fi/sv/cookie-installningar)
+Mer information om kakor: [Webbtjänstens dataskydd | Helsingfors stad](/cookies)

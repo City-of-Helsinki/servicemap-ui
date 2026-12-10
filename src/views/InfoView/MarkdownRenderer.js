@@ -2,7 +2,48 @@ import styled from '@emotion/styled';
 import { Link, Typography } from '@mui/material';
 import PropTypes from 'prop-types';
 import ReactMarkdown from 'react-markdown';
+import { useSelector } from 'react-redux';
 import remarkGfm from 'remark-gfm';
+
+import { selectNavigator } from '../../redux/selectors/general';
+import { getLocale } from '../../redux/selectors/user';
+import { generatePath } from '../../utils/path';
+
+// Links starting with a single slash point to internal pages, e.g. /cookies
+const MarkdownLink = ({ href, children }) => {
+  const navigator = useSelector(selectNavigator);
+  const locale = useSelector(getLocale);
+  const isInternal = /^\/[a-z]/i.test(href || '');
+  const page = isInternal ? href.slice(1) : null;
+  const internalPath = page ? generatePath(page, locale) : null;
+
+  if (internalPath) {
+    return (
+      <Link
+        href={internalPath}
+        onClick={(event) => {
+          event.preventDefault();
+
+          if (navigator) {
+            navigator.push(page);
+          }
+        }}
+      >
+        <Typography variant="string">{children}</Typography>
+      </Link>
+    );
+  }
+  return (
+    <Link target="_blank" href={href}>
+      <Typography variant="string">{children}</Typography>
+    </Link>
+  );
+};
+
+MarkdownLink.propTypes = {
+  href: PropTypes.string,
+  children: PropTypes.node,
+};
 
 // Custom components for react-markdown
 const markdownComponents = {
@@ -29,11 +70,7 @@ const markdownComponents = {
       <Typography variant="body2">{children}</Typography>
     </li>
   ),
-  a: ({ href, children }) => (
-    <Link target="_blank" href={href}>
-      <Typography variant="string">{children}</Typography>
-    </Link>
-  ),
+  a: MarkdownLink,
 };
 
 const MarkdownRenderer = ({ markdown }) => {

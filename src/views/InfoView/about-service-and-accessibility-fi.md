@@ -149,4 +149,4 @@ Palvelun kävijätilastointia varten kerätyt tiedot anonymisoidaan, joten niit�
 - selaintyyppi
 - alueellinen sijaintitieto, josta käyttäjää ei voi yksilöidä.
 
-Lisää tietoa palvelun evästeistä: [Verkkopalvelun tietosuoja ja evästeet | Helsingin kaupunki](https://www.hel.fi/fi/evasteasetukset)
+Lisää tietoa palvelun evästeistä: [Verkkopalvelun tietosuoja ja evästeet | Helsingin kaupunki](/cookies)
