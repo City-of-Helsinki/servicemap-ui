@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.20.1](https://github.com/City-of-Helsinki/servicemap-ui/compare/servicemap-ui-v2.20.0...servicemap-ui-v2.20.1) (2026-12-26)
+
+
+### Dependencies
+
+* Patch vulnerable vite Refs: PL-352 ([37d1267](https://github.com/City-of-Helsinki/servicemap-ui/commit/37d126792a765a2e2a701865b7335fb4ea4c6425))
+
 ## [2.20.0](https://github.com/City-of-Helsinki/servicemap-ui/compare/servicemap-ui-v2.19.3...servicemap-ui-v2.20.0) (2026-12-10)
 
 
