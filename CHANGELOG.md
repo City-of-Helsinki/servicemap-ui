@@ -1,5 +1,15 @@
 # Changelog
 
+## [2.20.1](https://github.com/City-of-Helsinki/servicemap-ui/compare/servicemap-ui-v2.20.0...servicemap-ui-v2.20.1) (2027-01-02)
+
+
+### Dependencies
+
+* Bump es-toolkit from 1.52.0 to 1.54.0 ([8ccb38f](https://github.com/City-of-Helsinki/servicemap-ui/commit/8ccb38f4adcd5fe12b9cbad039e2ef13ce14330c))
+* Bump parse5 from 8.0.0 to 8.1.1 ([0d59e6d](https://github.com/City-of-Helsinki/servicemap-ui/commit/0d59e6d0380dc0ce97bcad0ec97835991e6eb267))
+* Bump postcss-selector-parser from 6.1.5 to 6.1.6 ([a14bfc5](https://github.com/City-of-Helsinki/servicemap-ui/commit/a14bfc55157b05eaed54caeff7d676e963410df5))
+* Patch vulnerable vite Refs: PL-352 ([37d1267](https://github.com/City-of-Helsinki/servicemap-ui/commit/37d126792a765a2e2a701865b7335fb4ea4c6425))
+
 ## [2.20.0](https://github.com/City-of-Helsinki/servicemap-ui/compare/servicemap-ui-v2.19.3...servicemap-ui-v2.20.0) (2026-12-10)
 
 
